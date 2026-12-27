@@ -1,0 +1,492 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ماتریس جستجوی چندکالایی و چندفروشگاهی</title>
+  <style>
+    :root {
+      --bg: #0b1120;
+      --card: #162033;
+      --card-2: #1e2d47;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #22c55e;
+      --accent-2: #38bdf8;
+      --warn: #f59e0b;
+      --border: #2b3c58;
+    }
+    * { box-sizing: border-box; font-family: Tahoma, sans-serif; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      padding: 10px;
+      max-width: 980px;
+      margin-inline: auto;
+    }
+    h1 {
+      font-size: 17px;
+      margin: 4px 0 10px;
+      text-align: center;
+    }
+    .panel {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 11px;
+      margin-bottom: 12px;
+    }
+    .panel-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+    .panel-title {
+      font-size: 13.5px;
+      font-weight: bold;
+      color: var(--accent-2);
+    }
+    .btn-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    button, .mini-link {
+      border: 1px solid var(--border);
+      background: var(--card-2);
+      color: var(--text);
+      border-radius: 9px;
+      padding: 7px 10px;
+      font-size: 12px;
+      cursor: pointer;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+    button:active, .mini-link:active { opacity: 0.75; }
+    .btn-primary {
+      background: var(--accent);
+      color: #052e16;
+      border-color: var(--accent);
+      font-weight: bold;
+    }
+    .btn-warn {
+      background: #78350f;
+      border-color: var(--warn);
+      color: #fef3c7;
+    }
+    .stores-bar {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+      gap: 6px;
+    }
+    .store-toggle {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      background: #0d1628;
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 7px 8px;
+      font-size: 11.5px;
+      cursor: pointer;
+      user-select: none;
+    }
+    .store-toggle.active {
+      border-color: var(--accent);
+      background: #10261d;
+    }
+    .store-toggle input { accent-color: var(--accent); margin: 0; }
+
+    .add-row {
+      display: flex;
+      gap: 7px;
+      margin-bottom: 8px;
+    }
+    input[type="text"] {
+      flex: 1;
+      padding: 9px 11px;
+      border-radius: 9px;
+      border: 1px solid var(--border);
+      background: #09101d;
+      color: var(--text);
+      font-size: 13.5px;
+    }
+    .cat-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 8px;
+    }
+    .cat-tab {
+      font-size: 11.5px;
+      padding: 5px 10px;
+      border-radius: 999px;
+    }
+    .cat-tab.active {
+      background: var(--accent-2);
+      color: #062033;
+      border-color: var(--accent-2);
+      font-weight: bold;
+    }
+    .items-wrap {
+      max-height: 290px;
+      overflow-y: auto;
+      padding-left: 4px;
+    }
+    .cat-block { margin-bottom: 10px; }
+    .cat-name {
+      font-size: 12px;
+      color: var(--muted);
+      margin-bottom: 5px;
+    }
+    .chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .chip {
+      border-radius: 999px;
+      padding: 6px 11px;
+      font-size: 12px;
+    }
+    .chip.selected {
+      background: var(--accent);
+      color: #052e16;
+      border-color: var(--accent);
+      font-weight: bold;
+    }
+
+    .matrix-card {
+      background: #0d1628;
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      padding: 9px;
+      margin-bottom: 8px;
+    }
+    .matrix-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 7px;
+      font-size: 13px;
+      font-weight: bold;
+    }
+    .matrix-links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+    }
+    .s-link {
+      font-size: 11px;
+      padding: 6px 8px;
+      border-radius: 8px;
+      color: #fff;
+      font-weight: bold;
+      border: none;
+    }
+    .s-dk { background: #e11d48; }
+    .s-dkfresh { background: #be123c; }
+    .s-jet { background: #ef4444; }
+    .s-sf { background: #db2777; }
+    .s-snappshop { background: #0284c7; }
+    .s-shahrvand { background: #0d9488; }
+    .s-shahrzad { background: #059669; }
+    .s-saneyar { background: #16a34a; }
+    .s-okala { background: #f97316; }
+    .s-torob { background: #dc2626; }
+    .s-basalam { background: #d97706; }
+    .s-khanoumi { background: #9333ea; }
+
+    .status {
+      font-size: 11.5px;
+      color: var(--muted);
+      line-height: 1.6;
+    }
+  </style>
+</head>
+<body>
+  <h1>🛒 ماتریس جستجوی چندکالایی و چندفروشگاهی</h1>
+
+  <div class="panel">
+    <div class="panel-head">
+      <div class="panel-title">۱. انتخاب فروشگاه‌ها (<span id="storeCount">0</span>)</div>
+      <div class="btn-row">
+        <button onclick="toggleAllStores(true)">همه</button>
+        <button onclick="toggleAllStores(false)">هیچ‌کدام</button>
+        <button onclick="applyPresetStores('groceries')">فقط سوپرمارکت/تره‌بار</button>
+      </div>
+    </div>
+    <div class="stores-bar" id="storesBar"></div>
+  </div>
+
+  <div class="panel">
+    <div class="panel-head">
+      <div class="panel-title">۲. انتخاب کالاها (<span id="itemCount">0</span> انتخاب‌شده)</div>
+      <div class="btn-row">
+        <button onclick="clearSelectedItems()">پاک کردن انتخاب‌ها</button>
+        <button onclick="copyList()">کپی لیست</button>
+      </div>
+    </div>
+
+    <div class="add-row">
+      <input id="filterOrAdd" type="text" placeholder="جستجو در لیست یا افزودن کالای جدید..." />
+      <button class="btn-primary" onclick="addCustomItem()">+ افزودن</button>
+    </div>
+
+    <div class="cat-tabs" id="catTabs"></div>
+    <div class="items-wrap" id="itemsWrap"></div>
+  </div>
+
+  <div class="panel">
+    <div class="panel-head">
+      <div class="panel-title">۳. ماتریس نتایج (کالا × فروشگاه)</div>
+      <div class="btn-row">
+        <button class="btn-primary" onclick="openBatch(3)">باز کردن ۳ لینک اول</button>
+        <button class="btn-warn" onclick="openBatch(8)">باز کردن تا ۸ لینک</button>
+      </div>
+    </div>
+    <div id="matrixWrap"></div>
+    <p class="status">
+      • در کروم گوشی، باز کردن هم‌زمان بیش از چند تب ممکن است مسدود شود؛ از دکمه دسته‌ای یا لمس مستقیم هر فروشگاه استفاده کنید.<br />
+      • برای <b>شهروند لویزان</b> و <b>سامانه شهرزاد (شمیران سنتر / کاشانک)</b> یک‌بار آدرس/شعبه را در همان سایت ثبت کنید.
+    </p>
+  </div>
+
+  <script>
+    const STORES = [
+      { id: "dk", name: "دیجی‌کالا", cls: "s-dk", grp: "all", url: q => `https://www.digikala.com/search/?q=${encodeURIComponent(q)}` },
+      { id: "dkfresh", name: "هایپرمارکت دیجی‌کالا", cls: "s-dkfresh", grp: "groceries", url: q => `https://www.digikala.com/search/category-food-beverage/?q=${encodeURIComponent(q)}` },
+      { id: "jet", name: "دیجی‌کالاجت", cls: "s-jet", grp: "groceries", url: q => `https://www.digikalajet.com/search?q=${encodeURIComponent(q)}` },
+      { id: "sf", name: "اسنپ‌فود مارکت", cls: "s-sf", grp: "groceries", url: q => `https://snappfood.ir/search?query=${encodeURIComponent(q)}` },
+      { id: "snappshop", name: "اسنپ‌شاپ", cls: "s-snappshop", grp: "groceries", url: q => `https://snappshop.ir/search?q=${encodeURIComponent(q)}` },
+      { id: "shahrvand", name: "شهروند لویزان", cls: "s-shahrvand", grp: "groceries", url: q => `https://www.shahrvand.ir/fa/product/search?q=${encodeURIComponent(q)}` },
+      { id: "shahrzad", name: "شهرزاد (شمیران/کاشانک)", cls: "s-shahrzad", grp: "groceries", url: () => `https://shahrzadcity.ir/` },
+      { id: "saneyar", name: "سان‌یار (saneyar.ir)", cls: "s-saneyar", grp: "groceries", url: q => `https://saneyar.ir/?s=${encodeURIComponent(q)}&post_type=product` },
+      { id: "okala", name: "اکالا", cls: "s-okala", grp: "groceries", url: q => `https://www.okala.com/search?q=${encodeURIComponent(q)}` },
+      { id: "torob", name: "ترب", cls: "s-torob", grp: "all", url: q => `https://torob.com/search/?query=${encodeURIComponent(q)}` },
+      { id: "basalam", name: "باسلام", cls: "s-basalam", grp: "all", url: q => `https://basalam.com/s?q=${encodeURIComponent(q)}` },
+      { id: "khanoumi", name: "خانومی", cls: "s-khanoumi", grp: "all", url: q => `https://www.khanoumi.com/search?q=${encodeURIComponent(q)}` },
+    ];
+
+    const CATALOG = [
+      {
+        cat: "پروتئین و تخم‌مرغ",
+        items: ["سینه مرغ", "مغز ران مرغ", "گوشت بوقلمون", "مغز ران بوقلمون", "شنیسل مرغ", "جوجه کباب", "تخم مرغ ۳۰ عددی", "تن ماهی"]
+      },
+      {
+        cat: "برنج و حبوبات",
+        items: ["برنج طارم فریدون کنار", "برنج استخوانی طارم", "برنج دانه سیاه", "برنج محسن", "لوبیا چیتی گلستان", "عدس", "لپه", "نخود", "لوبیا سبز", "باقالی", "نخود فرنگی"]
+      },
+      {
+        cat: "خواربار، روغن و نوشیدنی",
+        items: ["ماکارونی زرماکارون", "ماکارونی سبزیجات", "ماکارونی مک", "رب چین چین", "پیاز داغ", "شکر", "نمک تصفیه", "روغن کانولا لادن", "آرد گندم", "جوپرک", "آرد سوخاری", "پودر ژله", "غلات حجیم شده", "سس دلوسه سیر و پنیر", "سیب زمینی خلالی منجمد", "سیب زمینی منجمد", "چیپس خلالی", "قهوه فوری", "نسکافه", "اسپرایت", "نوشیدنی موهیتو", "ماءالشعیر هی دی", "آب معدنی آکوافینا", "زغال"]
+      },
+      {
+        cat: "لبنیات، بستنی و صبحانه",
+        items: ["شیر پرچرب", "ماست", "ماست یوگو", "ماست پگاه پرچرب", "ماست ست پرچرب", "پنیر تی فیتا", "پنیر ویلی", "خامه", "سرشیر", "کره حیوانی", "عسل طبیعی", "ارده شیره", "حلوا ارده", "نبات", "بستنی چوبی شیری کاله", "بستنی چوبی شکلاتی کاله", "بستنی حصیری ارده کاله"]
+      },
+      {
+        cat: "نان و شیرینی",
+        items: ["نان اورنگ", "کیک یزدی", "گاتا خرمایی", "گاتا گردویی", "شیرینی دانمارکی دارچینی", "دونات شکلاتی", "کروسان بادام", "شیرینی کره ای لوله ای", "شیرینی کشمشی", "بربری کره ای", "نان سنگگ کنجد", "تافتون سبزیجات", "سنگک سبوس دار", "سنگک سیاه دانه", "تافتون خراسانی"]
+      },
+      {
+        cat: "میوه و تره‌بار",
+        items: ["سیب زمینی", "پیاز", "گوجه فرنگی", "خیار", "سبزی خوردن", "سبزی قرمه", "کدو", "بادمجان", "بامیه", "سیب درختی", "سیب گلاب", "سیب زرد", "سیب قرمز", "موز", "پرتقال", "پرتقال خونی", "نارنگی", "لیمو سنگی", "لیمو شیرین", "انگور عسگری", "انگور شاهرودی", "به", "کاهو رسمی", "کاهو پیچ", "کلم", "هویج", "فلفل دلمه", "کدو حلوایی", "سیر خشک", "خرما مضافتی مشکین", "ملون", "هندوانه", "لبو", "شلغم", "زنجبیل", "قارچ"]
+      },
+      {
+        cat: "آجیل و خشکبار",
+        items: ["مغز گردو", "مغز بادام", "مغز پسته"]
+      },
+      {
+        cat: "بهداشتی، شوینده و باتری",
+        items: ["نخ دندان اورال بی", "صابون لوکس", "دستمال بیتا ۱۰ تایی", "جوش شیرین گلها", "پودر لباسشویی سافتلن", "مایع ظرفشویی اکتیو", "باتری قلمی", "باتری نیم قلمی"]
+      }
+    ];
+
+    const STORAGE_KEY = "kharid_matrix_v1";
+    let state = loadState();
+    let activeCat = "همه";
+
+    function loadState() {
+      try {
+        const raw = JSON.parse(localStorage.getItem(STORAGE_KEY) || "null");
+        if (raw && Array.isArray(raw.stores) && Array.isArray(raw.items)) return raw;
+      } catch {}
+      return {
+        stores: STORES.map(s => s.id),
+        items: ["شیر پرچرب", "برنج استخوانی طارم", "سینه مرغ"],
+        customItems: []
+      };
+    }
+    function saveState() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    }
+
+    function allCategories() {
+      const base = CATALOG.map(c => ({ cat: c.cat, items: [...c.items] }));
+      if (state.customItems?.length) {
+        base.unshift({ cat: "افزوده‌شده توسط شما", items: [...state.customItems] });
+      }
+      return base;
+    }
+
+    function renderStores() {
+      const bar = document.getElementById("storesBar");
+      bar.innerHTML = STORES.map(s => {
+        const checked = state.stores.includes(s.id);
+        return `
+          <label class="store-toggle ${checked ? "active" : ""}">
+            <input type="checkbox" ${checked ? "checked" : ""} onchange="toggleStore('${s.id}')" />
+            <span>${s.name}</span>
+          </label>`;
+      }).join("");
+      document.getElementById("storeCount").textContent = state.stores.length;
+    }
+
+    function toggleStore(id) {
+      if (state.stores.includes(id)) state.stores = state.stores.filter(x => x !== id);
+      else state.stores.push(id);
+      saveState();
+      renderStores();
+      renderMatrix();
+    }
+
+    function toggleAllStores(on) {
+      state.stores = on ? STORES.map(s => s.id) : [];
+      saveState();
+      renderStores();
+      renderMatrix();
+    }
+
+    function applyPresetStores(grp) {
+      state.stores = STORES.filter(s => s.grp === grp).map(s => s.id);
+      saveState();
+      renderStores();
+      renderMatrix();
+    }
+
+    function renderCatTabs() {
+      const cats = ["همه", ...allCategories().map(c => c.cat)];
+      document.getElementById("catTabs").innerHTML = cats.map(c =>
+        `<button class="cat-tab ${activeCat === c ? "active" : ""}" onclick="setCat('${c.replace(/'/g, "\\'")}')">${c}</button>`
+      ).join("");
+    }
+
+    function setCat(c) {
+      activeCat = c;
+      renderCatTabs();
+      renderItems();
+    }
+
+    function renderItems() {
+      const filter = document.getElementById("filterOrAdd").value.trim().toLowerCase();
+      const wrap = document.getElementById("itemsWrap");
+      const groups = allCategories()
+        .filter(g => activeCat === "همه" || g.cat === activeCat)
+        .map(g => ({
+          cat: g.cat,
+          items: g.items.filter(it => !filter || it.toLowerCase().includes(filter))
+        }))
+        .filter(g => g.items.length);
+
+      wrap.innerHTML = groups.map(g => `
+        <div class="cat-block">
+          <div class="cat-name">${g.cat}</div>
+          <div class="chips">
+            ${g.items.map(it => {
+              const sel = state.items.includes(it);
+              const esc = it.replace(/'/g, "\\'");
+              return `<button class="chip ${sel ? "selected" : ""}" onclick="toggleItem('${esc}')">${sel ? "✓ " : ""}${it}</button>`;
+            }).join("")}
+          </div>
+        </div>
+      `).join("") || `<div class="status">موردی با این فیلتر پیدا نشد. با دکمه «+ افزودن» اضافه کنید.</div>`;
+
+      document.getElementById("itemCount").textContent = state.items.length;
+    }
+
+    function toggleItem(item) {
+      if (state.items.includes(item)) state.items = state.items.filter(x => x !== item);
+      else state.items.push(item);
+      saveState();
+      renderItems();
+      renderMatrix();
+    }
+
+    function addCustomItem() {
+      const inp = document.getElementById("filterOrAdd");
+      const val = inp.value.trim();
+      if (!val) return;
+      state.customItems = state.customItems || [];
+      if (!state.customItems.includes(val)) state.customItems.unshift(val);
+      if (!state.items.includes(val)) state.items.push(val);
+      inp.value = "";
+      saveState();
+      activeCat = "همه";
+      renderCatTabs();
+      renderItems();
+      renderMatrix();
+    }
+
+    function clearSelectedItems() {
+      state.items = [];
+      saveState();
+      renderItems();
+      renderMatrix();
+    }
+
+    function renderMatrix() {
+      const wrap = document.getElementById("matrixWrap");
+      const activeStores = STORES.filter(s => state.stores.includes(s.id));
+      if (!state.items.length || !activeStores.length) {
+        wrap.innerHTML = `<div class="status">حداقل یک کالا و یک فروشگاه انتخاب کنید.</div>`;
+        return;
+      }
+      wrap.innerHTML = state.items.map(item => `
+        <div class="matrix-card">
+          <div class="matrix-head">
+            <span>${item}</span>
+            <button onclick="toggleItem('${item.replace(/'/g, "\\'")}')">حذف از انتخاب</button>
+          </div>
+          <div class="matrix-links">
+            ${activeStores.map(s =>
+              `<a class="s-link ${s.cls}" href="${s.url(item)}" target="_blank" rel="noopener">${s.name}</a>`
+            ).join("")}
+          </div>
+        </div>
+      `).join("");
+    }
+
+    function openBatch(limit) {
+      const activeStores = STORES.filter(s => state.stores.includes(s.id));
+      const urls = [];
+      for (const item of state.items) {
+        for (const s of activeStores) {
+          urls.push(s.url(item));
+          if (urls.length >= limit) break;
+        }
+        if (urls.length >= limit) break;
+      }
+      urls.forEach((u, i) => setTimeout(() => window.open(u, "_blank", "noopener"), i * 250));
+    }
+
+    function copyList() {
+      const text = state.items.map((x, i) => `${i + 1}. ${x}`).join("\n");
+      navigator.clipboard?.writeText(text);
+    }
+
+    document.getElementById("filterOrAdd").addEventListener("input", renderItems);
+    renderStores();
+    renderCatTabs();
+    renderItems();
+    renderMatrix();
+  </script>
+</body>
+</html>
